@@ -1,157 +1,162 @@
-namespace x_o_game
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace KvadratOyun
 {
     public partial class Form1 : Form
     {
-        Button[] qutular;
-        Random rnd = new Random();
-        string men = "X";
-        string komp = "O";
-        string novbe = "X";
-        int oyunBitdi = 0;
+        Button[] secimDuyme;
+        Random teyinat = new Random();
+        string istifadeci = "O";
+        string masin = "X";
+        string aktivSimvol = "X";
+        int sonlanma = 0;
 
         public Form1()
         {
             InitializeComponent();
         }
+
+        private void yenidenBaslatBtn_Click(object sender, EventArgs e)
+        {
+            OyunaBasla();
+        }
+
+        void OyunaBasla()
+        {
+            foreach (Button btn in secimDuyme)
+            {
+                btn.Text = "";
+                btn.BackColor = Color.White;
+            }
+
+            string muvveqqeti = istifadeci;
+            istifadeci = masin;
+            masin = muvveqqeti;
+
+            aktivSimvol = "X";
+            sonlanma = 0;
+            gedisLabel.Text = aktivSimvol;
+
+            if (aktivSimvol == masin)
+            {
+                MasinGedisi();
+            }
+        }
+
         private void Form1_Load(object sender, EventArgs e)
         {
-            qutular = new Button[]
+            secimDuyme = new Button[]
             {
-                button1, button2, button3,
-                button4, button5, button6,
-                button7, button8, button9
+                qutu1, qutu2, qutu3,
+                qutu4, qutu5, qutu6,
+                qutu7, qutu8, qutu9
             };
 
-            foreach (Button b in qutular)
+            foreach (Button btn in secimDuyme)
             {
-                b.Click += QutuBas;
+                btn.Click += DuymeBasildi;
             }
 
-            OyunBasla();
+            OyunaBasla();
         }
-        void OyunBasla()
+
+        void DuymeBasildi(object sender, EventArgs e)
         {
-            foreach (Button b in qutular)
-            {
-                b.Text = "";
-                b.BackColor = Color.White;
-            }
-
-            if (men == "X")
-            {
-                men = "O";
-                komp = "X";
-            }
-            else
-            {
-                men = "X";
-                komp = "O";
-            }
-
-            novbe = "X";
-            oyunBitdi = 0;
-            label2.Text = novbe;
-
-            if (novbe == komp)
-            {
-                KompGedis();
-            }
-        }
-        void QutuBas(object sender, EventArgs e)
-        {
-            Button b = (Button)sender;
-            if (oyunBitdi == 1 || novbe != men || b.Text != "")
+            Button btn = (Button)sender;
+            if (sonlanma == 1 || aktivSimvol != istifadeci || btn.Text != "")
             {
                 return;
             }
 
-            b.Text = men;
-            Yoxla(men);
+            btn.Text = istifadeci;
+            VeziyyetiYoxla(istifadeci);
 
-            if (oyunBitdi == 0)
+            if (sonlanma == 0)
             {
-                novbe = komp;
-                label2.Text = novbe;
-                KompGedis();
+                aktivSimvol = masin;
+                gedisLabel.Text = aktivSimvol;
+                MasinGedisi();
             }
         }
-        void KompGedis()
+
+        void MasinGedisi()
         {
-            if (oyunBitdi == 1)
+            if (sonlanma == 1)
             {
                 return;
             }
 
-            List<Button> bos = new List<Button>();
-            foreach (Button b in qutular)
+            List<Button> bosQutular = new List<Button>();
+            foreach (Button btn in secimDuyme)
             {
-                if (b.Text == "")
+                if (btn.Text == "")
                 {
-                    bos.Add(b);
+                    bosQutular.Add(btn);
                 }
             }
 
-            if (bos.Count > 0)
+            if (bosQutular.Count > 0)
             {
-                int sec = rnd.Next(bos.Count);
-                bos[sec].Text = komp;
-                Yoxla(komp);
+                int nomre = teyinat.Next(bosQutular.Count);
+                bosQutular[nomre].Text = masin;
+                VeziyyetiYoxla(masin);
 
-                if (oyunBitdi == 0)
+                if (sonlanma == 0)
                 {
-                    novbe = men;
-                    label2.Text = novbe;
+                    aktivSimvol = istifadeci;
+                    gedisLabel.Text = aktivSimvol;
                 }
             }
         }
-        void Yoxla(string simvol)
+
+        void VeziyyetiYoxla(string isare)
         {
-            int[,] xet = new int[,]
+            int doluXana = 0;
+            foreach (Button btn in secimDuyme)
             {
+                if (btn.Text != "")
+                {
+                    doluXana++;
+                }
+            }
+
+            int[,] xettler = new int[,]
+            {
+                { 0, 4, 8 },
+                { 2, 4, 6 },
                 { 0, 1, 2 },
                 { 3, 4, 5 },
                 { 6, 7, 8 },
                 { 0, 3, 6 },
                 { 1, 4, 7 },
-                { 2, 5, 8 },
-                { 0, 4, 8 },
-                { 2, 4, 6 }
+                { 2, 5, 8 }
             };
 
             for (int i = 0; i < 8; i++)
             {
-                int a = xet[i, 0];
-                int b = xet[i, 1];
-                int c = xet[i, 2];
+                int x1 = xettler[i, 0];
+                int x2 = xettler[i, 1];
+                int x3 = xettler[i, 2];
 
-                if (qutular[a].Text == simvol && qutular[b].Text == simvol && qutular[c].Text == simvol)
+                if (secimDuyme[x1].Text == isare && secimDuyme[x2].Text == isare && secimDuyme[x3].Text == isare)
                 {
-                    qutular[a].BackColor = Color.Aqua;
-                    qutular[b].BackColor = Color.Aqua;
-                    qutular[c].BackColor = Color.Aqua;
-                    oyunBitdi = 1;
-                    MessageBox.Show(simvol + " qalib");
+                    secimDuyme[x1].BackColor = Color.Aqua;
+                    secimDuyme[x2].BackColor = Color.Aqua;
+                    secimDuyme[x3].BackColor = Color.Aqua;
+                    sonlanma = 1;
+                    MessageBox.Show(isare + " qalib");
                     return;
                 }
             }
-            int doluSayi = 0;
-            foreach (Button b in qutular)
-            {
-                if (b.Text != "")
-                {
-                    doluSayi++;
-                }
-            }
 
-            if (doluSayi == 9)
+            if (doluXana == 9)
             {
-                oyunBitdi = 1;
+                sonlanma = 1;
                 MessageBox.Show("Heç-heçə");
             }
-        }
-        private void button10_Click(object sender, EventArgs e)
-        {
-            OyunBasla();
         }
     }
 }
